@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #eef5f0;
+  --panel: #fbfdfb;
+  --ink: #1e2d24;
+  --muted: #5f7266;
+  --line: #d5e3da;
+  --chip: #e4efe8;
+  --brand: #2f6f4e;
+  --brand-soft: #d9efe3;
+  --accent: #3d8f6a;
+  --shadow: 0 8px 24px rgba(47, 111, 78, 0.06);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(61, 143, 106, 0.12), transparent 28%),
+    radial-gradient(circle at 88% 0%, rgba(47, 111, 78, 0.08), transparent 24%),
+    linear-gradient(180deg, #f4faf6 0%, var(--bg) 48%, #e8f2eb 100%);
+  color: var(--ink);
+  font-family: var(--font-sans), "PingFang SC", "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
