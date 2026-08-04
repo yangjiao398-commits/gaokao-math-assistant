@@ -56,20 +56,36 @@ export function getVisibleKnowledge(
   });
 }
 
-export function getKnowledgeForProfile(profile: UserProfile): KnowledgePoint[] {
+export function getKnowledgeForProfile(
+  profile: UserProfile,
+  options?: { unlockAll?: boolean },
+): KnowledgePoint[] {
   const current = toSemesterKey(profile.grade, profile.semester);
-  return getVisibleKnowledge(profile.track, current);
+  return getVisibleKnowledge(
+    profile.track,
+    options?.unlockAll ? undefined : current,
+  );
 }
 
 export function getQuestionsForProfile(
   profile: UserProfile,
   options?: {
     knowledgeId?: string;
+    semesterKey?: SemesterKey;
     difficulty?: Difficulty;
     gaokaoOnly?: boolean;
+    /** 刷题中心等场景：不按档案年级锁定学期，可选题库全部学期 */
+    unlockAll?: boolean;
   },
 ): Question[] {
-  const visibleIds = new Set(getKnowledgeForProfile(profile).map((k) => k.id));
+  const visible = getKnowledgeForProfile(profile, {
+    unlockAll: options?.unlockAll,
+  });
+  const visibleIds = new Set(
+    visible
+      .filter((k) => !options?.semesterKey || k.semesterKey === options.semesterKey)
+      .map((k) => k.id),
+  );
   return QUESTIONS.filter((q) => {
     if (!visibleIds.has(q.knowledgeId)) return false;
     if (!isTrackAllowed(q.trackFit, profile.track)) return false;

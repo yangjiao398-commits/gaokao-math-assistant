@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Chip, EmptyState, SectionTitle } from "@/components/ui";
+import { MathText } from "@/components/MathText";
+import { SolutionVisual } from "@/components/SolutionVisual";
 import { useApp } from "@/lib/app-context";
 import { getKnowledgeById, getQuestionById } from "@/lib/storage";
 import type { ErrorType, MasteryStatus } from "@/lib/types";
@@ -92,19 +94,30 @@ export default function WrongPage() {
                   </Chip>
                   <Chip>{new Date(w.answeredAt).toLocaleString()}</Chip>
                 </div>
-                <p className="mt-3 text-sm leading-7">{q?.stem}</p>
+                <p className="mt-3 text-sm leading-7">
+                  <MathText text={q?.stem || ""} />
+                </p>
                 <div className="mt-2 grid gap-1 text-sm text-[var(--muted)] md:grid-cols-2">
-                  <div>你的作答：{w.userAnswer || "（空）"}</div>
-                  <div>标准答案：{q?.answer}</div>
+                  <div>
+                    你的作答：
+                    <MathText text={w.userAnswer || "（空）"} />
+                  </div>
+                  <div>
+                    标准答案：
+                    <MathText text={q?.answer || ""} />
+                  </div>
                 </div>
                 {q?.steps?.length ? (
                   <details className="mt-3 text-sm">
                     <summary className="cursor-pointer text-[var(--brand)]">查看解析</summary>
                     <ol className="mt-2 list-decimal space-y-1 pl-5 text-[var(--muted)]">
                       {q.steps.map((s) => (
-                        <li key={s}>{s}</li>
+                        <li key={s}>
+                          <MathText text={s} />
+                        </li>
                       ))}
                     </ol>
+                    {q.visual ? <SolutionVisual visual={q.visual} /> : null}
                   </details>
                 ) : null}
                 <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -48,3 +48,14 @@ textarea {
   background: var(--brand-soft);
   color: var(--brand);
 }
+
+/* KaTeX 与正文对齐微调 */
+.katex {
+  font-size: 1.05em;
+}
+.katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+

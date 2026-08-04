@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getQuestionById } from "@/lib/storage";
+import { MathText } from "@/components/MathText";
 import { Chip, SectionTitle, StatCard } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
+import { getQuestionById } from "@/lib/storage";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -69,7 +70,9 @@ export default function ProfilePage() {
                     key={a.id}
                     className="flex items-center justify-between gap-3 rounded-lg bg-[var(--chip)] px-3 py-2"
                   >
-                    <span className="truncate">{q?.stem || a.questionId}</span>
+                    <span className="truncate">
+                      <MathText text={q?.stem || a.questionId} />
+                    </span>
                     <Chip tone={a.correct ? "ok" : "warn"}>
                       {a.correct ? "正确" : "错误"}
                     </Chip>

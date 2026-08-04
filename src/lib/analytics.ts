@@ -100,7 +100,18 @@ export function normalizeAnswer(input: string): string {
     .replace(/\s+/g, "")
     .replace(/（/g, "(")
     .replace(/）/g, ")")
+    .replace(/【/g, "[")
+    .replace(/】/g, "]")
     .replace(/，/g, ",")
+    .replace(/；/g, ";")
+    .replace(/×/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/π/gi, "PI")
+    .replace(/∞/g, "INF")
+    .replace(/\+∞/g, "+INF")
+    .replace(/-∞/g, "-INF")
+    .replace(/∪/g, "U")
+    .replace(/∩/g, "N")
     .toUpperCase();
 }
 

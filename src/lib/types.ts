@@ -53,6 +53,46 @@ export interface KnowledgePoint {
   examFocus: string;
 }
 
+/** 解析区可视化：函数图像 / 数轴 */
+export interface GraphCurve {
+  expr: string;
+  label?: string;
+  color?: string;
+  dashed?: boolean;
+}
+
+export interface GraphVisual {
+  kind: "function";
+  title?: string;
+  caption?: string;
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+  curves: GraphCurve[];
+  points?: Array<{ x: number; y: number; label?: string; color?: string }>;
+  shadeX?: { from: number; to: number; color?: string };
+}
+
+export interface NumberLineVisual {
+  kind: "numberline";
+  title?: string;
+  caption?: string;
+  min: number;
+  max: number;
+  /** 高亮区间，open/closed 控制端点空心实心 */
+  intervals?: Array<{
+    from: number;
+    to: number;
+    openLeft?: boolean;
+    openRight?: boolean;
+    color?: string;
+  }>;
+  marks?: Array<{ value: number; label?: string }>;
+}
+
+export type QuestionVisual = GraphVisual | NumberLineVisual;
+
 export interface Question {
   id: string;
   knowledgeId: string;
@@ -66,6 +106,10 @@ export interface Question {
   commonMistakes: string[];
   isGaokao: boolean;
   year?: number;
+  /** 图形化解析（函数图像、数轴等） */
+  visual?: QuestionVisual;
+  /** 填空写法示例（非正确答案；展示前还会再过滤掉与答案相同的项） */
+  answerHints?: string[];
 }
 
 export interface AnswerRecord {
