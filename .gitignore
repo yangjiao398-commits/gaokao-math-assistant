@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-*/
 /out/
 
 # production
@@ -36,6 +37,8 @@ yarn-error.log*
 # vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# local conversion dumps
+/output/
+
+# vendored skill should not keep nested git metadata
+.cursor/skills/mineru/.git/

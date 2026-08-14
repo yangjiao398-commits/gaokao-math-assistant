@@ -143,6 +143,26 @@ export interface AppState {
   mastery: Record<string, number>;
 }
 
+/** 从 Markdown 试卷导入的单题（题干/答案等可为含公式与图片的 HTML） */
+export interface ImportedQuestion {
+  id: string;
+  index: number;
+  stemHtml: string;
+  answerHtml: string;
+  analysisHtml: string;
+  detailHtml: string;
+  /** 纯文本摘要，便于检索 */
+  stemText: string;
+}
+
+/** 一次导入的整份试卷 */
+export interface ImportedPaper {
+  id: string;
+  fileName: string;
+  importedAt: string;
+  questions: ImportedQuestion[];
+}
+
 export const GRADE_ORDER: Grade[] = ["高一", "高二", "高三"];
 export const SEMESTER_KEYS: SemesterKey[] = [
   "高一上",

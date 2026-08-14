@@ -10,6 +10,7 @@ const NAV = [
   { href: "/knowledge", label: "知识体系" },
   { href: "/plan", label: "学习计划" },
   { href: "/practice", label: "刷题中心" },
+  { href: "/bank", label: "题库管理" },
   { href: "/wrong", label: "错题本" },
   { href: "/report", label: "学情报告" },
   { href: "/profile", label: "个人中心" },
