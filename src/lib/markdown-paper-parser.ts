@@ -3,6 +3,8 @@ import {
   replaceLatexWithKatexHtml,
   prepareMarkdownMath,
   replaceInlineDollarMath,
+  recoverDanglingDollarLatex,
+  splitAdjacentInlineDollars,
   normalizeWordMathArtifacts,
 } from "./latex-to-html";
 
@@ -294,6 +296,8 @@ export function markdownFragmentToHtml(
     trimmed.replace(/\r\n/g, "\n").replace(/＄/g, "$"),
   );
   s = normalizeWordMathArtifacts(s);
+  s = recoverDanglingDollarLatex(s);
+  s = splitAdjacentInlineDollars(s);
 
   // 0) MinerU / 导出占位图
   s = s.replace(/<!--\s*image\s*-->/gi, () =>
@@ -315,8 +319,10 @@ export function markdownFragmentToHtml(
   s = replaceInlineDollarMath(s, (tex) =>
     park(replaceLatexWithKatexHtml(`$${tex}$`)),
   );
-  // 配对失败留下的孤立 $
-  s = s.replace(/(^|[\s（）()])\$(?=[\s）)]|$)/gm, "$1");
+  // 配对失败留下的孤立 $（保留 )$ 以便兜底识别公式）
+  s = s.replace(/(^|[\s（）])\$(?=[\s）]|$)/gm, "$1");
+  s = s.replace(/(?:\\_){2,}/g, (m) => "_".repeat(m.length / 2));
+  s = s.replace(/\\_/g, "_");
 
   // 2) Obsidian/部分导出：![[image.jpg]]
   s = s.replace(/!\[\[([^\]]+)\]\]/g, (_m, raw: string) => {

@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  decodeHtmlEntities,
+  normalizeTex,
+  recoverDanglingDollarLatex,
+  replaceInlineDollarMath,
+  splitAdjacentInlineDollars,
+} from "@/lib/latex-to-html";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { Fragment, useMemo } from "react";
@@ -92,30 +99,43 @@ function plainToTex(raw: string): string {
 }
 
 function splitMathParts(input: string): Part[] {
-  const enriched = enrichMathMarkup(input);
+  const enriched = splitAdjacentInlineDollars(
+    recoverDanglingDollarLatex(enrichMathMarkup(decodeHtmlEntities(input))),
+  );
+  const slots: Array<{ value: string; display: boolean }> = [];
+  const token = (display: boolean, tex: string) => {
+    const i = slots.length;
+    slots.push({ value: tex.trim(), display });
+    return `\u0000M${i}\u0000`;
+  };
+
+  let s = enriched.replace(/\$\$([\s\S]+?)\$\$/g, (_m, tex: string) =>
+    token(true, tex),
+  );
+  s = replaceInlineDollarMath(s, (tex) => token(false, tex));
+
   const parts: Part[] = [];
-  const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+  const re = /\u0000M(\d+)\u0000/g;
   let last = 0;
   let match: RegExpExecArray | null;
-  while ((match = re.exec(enriched))) {
+  while ((match = re.exec(s))) {
     if (match.index > last) {
-      parts.push({ type: "text", value: enriched.slice(last, match.index) });
+      parts.push({ type: "text", value: s.slice(last, match.index) });
     }
-    if (match[1] != null) {
-      parts.push({ type: "math", value: match[1].trim(), display: true });
-    } else {
-      parts.push({ type: "math", value: match[2].trim(), display: false });
+    const slot = slots[Number(match[1])];
+    if (slot?.value) {
+      parts.push({ type: "math", value: slot.value, display: slot.display });
     }
     last = match.index + match[0].length;
   }
-  if (last < enriched.length) {
-    parts.push({ type: "text", value: enriched.slice(last) });
+  if (last < s.length) {
+    parts.push({ type: "text", value: s.slice(last) });
   }
   return parts.length ? parts : [{ type: "text", value: input }];
 }
 
 function renderKatex(tex: string, display: boolean): string {
-  return katex.renderToString(tex, {
+  return katex.renderToString(normalizeTex(tex), {
     throwOnError: false,
     displayMode: display,
     strict: "ignore",

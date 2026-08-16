@@ -1,6 +1,10 @@
 "use client";
 
-import { replaceLatexWithKatexHtml } from "@/lib/latex-to-html";
+import {
+  decodeHtmlEntities,
+  replaceLatexWithKatexHtml,
+  splitAdjacentInlineDollars,
+} from "@/lib/latex-to-html";
 import "katex/dist/katex.min.css";
 import { useMemo } from "react";
 
@@ -19,15 +23,38 @@ export function RichContent({
   const safe = useMemo(() => {
     if (!html?.trim()) return "";
 
-    // 已含渲染结果时不要再跑会剥 span 的清洗逻辑
-    if (/class=["']katex|<img\b|<table\b|md-table-wrap/i.test(html)) {
-      return html;
+    // 公式里残留的 &gt; / &lt; 先还原，再交给 KaTeX
+    let source = html.replace(/\$([^$]+)\$/g, (_m, tex: string) => {
+      return `$${decodeHtmlEntities(tex)}$`;
+    });
+    source = source.replace(/\u0000R\d+\u0000/g, "");
+    source = source.replace(/%%RK\d+%%/g, "");
+    source = source.replace(/\)R\d+(?=\\left)/g, ")");
+    source = splitAdjacentInlineDollars(source);
+
+    // 上次渲染失败的 KaTeX 错误块：用解码后的源码重渲染
+    if (/katex-error/i.test(source)) {
+      source = source.replace(
+        /<span[^>]*class="[^"]*katex-error[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+        (_m, tex: string) => {
+          const decoded = decodeHtmlEntities(tex.replace(/<[^>]+>/g, ""))
+            .replace(/\u0000R\d+\u0000/g, "")
+            .replace(/\)R\d+(?=\\left)/g, ")");
+          const wrapped = decoded.includes("$") ? decoded : `$${decoded}$`;
+          return replaceLatexWithKatexHtml(splitAdjacentInlineDollars(wrapped));
+        },
+      );
     }
 
-    if (/\$|\\\(|\\\[/.test(html)) {
-      return replaceLatexWithKatexHtml(html);
+    // 已含渲染结果时不要再跑会剥 span 的清洗逻辑
+    if (/class=["']katex|<img\b|<table\b|md-table-wrap/i.test(source)) {
+      return source;
     }
-    return html;
+
+    if (/\$|\\\(|\\\[|\\frac|\\left/.test(source)) {
+      return replaceLatexWithKatexHtml(source);
+    }
+    return source;
   }, [html]);
 
   if (!safe) {
